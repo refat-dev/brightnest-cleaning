@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Brightnest — UClean-inspired home cleaning website. Astro + Tailwind + GSAP with booking/contact API endpoints.",
+  "description": "Brightnest \u2014 UClean-inspired home cleaning website. Astro + Tailwind + GSAP with booking/contact API endpoints.",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "start": "node ./dist/server/entry.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "build:pages": "node scripts/pages-build.mjs --base /brightnest-cleaning --out dist --cmd \"astro build\" --hide src/pages/api"
   },
   "dependencies": {
     "@astrojs/node": "^8.3.4",

@@ -4,3 +4,4 @@ dist
 .env
 data/store.json
 *.log
+.pages-hidden-*

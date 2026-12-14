@@ -1,4 +1,21 @@
-# Brightnest — Home Cleaning (Website 03 · UClean-inspired)
+# Brightnest — Home Cleaning (UClean-inspired)
+
+> **Live demo:** https://refat-dev.github.io/brightnest-cleaning/  
+> **Repository:** https://github.com/refat-dev/brightnest-cleaning
+
+## GitHub Pages deployment
+
+The live demo is a static build published from the `gh-pages` branch:
+
+```bash
+npm install
+npm run build:pages   # static build for https://refat-dev.github.io/brightnest-cleaning/
+```
+
+`build:pages` builds the site under the `/brightnest-cleaning/` base path and runs `scripts/gh-pages.mjs`, which prefixes the base path and adds `scripts/gh-shim.js`.
+
+GitHub Pages can't run server code, so on the live demo the shim handles the `/api/*` calls in the browser. Forms, validation and the other flows still work, but the data is saved in your browser's localStorage, and every message says "(Demo mode: saved in your browser.)". To store real submissions on a server, deploy the normal Node build (`npm run build` + `npm start`), as described below.
+
 
 A complete cleaning-company website. The layout follows the **UClean** reference: transparent header with phone + "Book" CTA, gradient-blob hero with a giant headline and supplies illustration, dark-blue about block, six service cards, feature icons, a yellow counter strip, trust ratings, "six reasons", pricing plans, testimonials, split CTA and FAQ + careers. The brand, copy, illustration and code are original.
 

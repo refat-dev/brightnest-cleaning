@@ -108,7 +108,9 @@ import { services, EXTRAS } from "../lib/data";
         next.disabled = true; next.textContent = "Booking…";
         try {
           const f = new FormData(form);
-          const body = { ...Object.fromEntries(f), ...data() };
+          const d = data();
+          // price is sent as a display hint only; the Node API recomputes it server-side
+          const body = { ...Object.fromEntries(f), ...d, price: estimate(d.service, d.bedrooms, d.bathrooms, d.extras, d.frequency) };
           const res = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
           const j = await res.json(); if (!res.ok) throw new Error(j.error);
           steps.forEach((s) => s.classList.add("hidden")); document.getElementById("nav")!.classList.add("hidden");
