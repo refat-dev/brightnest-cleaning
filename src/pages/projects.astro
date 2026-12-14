@@ -1,0 +1,29 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import { projects } from "../lib/data";
+const types = [...new Set(projects.map((p) => p.type))];
+---
+<Layout title="Projects">
+  <PageHero title="Recent Projects" intro="A look at some of the spaces we've brought back to sparkling." />
+  <section class="container py-20">
+    <div class="flex flex-wrap justify-center gap-2" role="group" aria-label="Filter projects"><button class="pf rounded-full bg-navy px-5 py-2 text-white" data-f="all">All</button>{types.map((t) => <button class="pf rounded-full bg-sky-soft px-5 py-2" data-f={t}>{t}</button>)}</div>
+    <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {projects.map((p, i) => (
+        <article class="pj tilt group overflow-hidden rounded-4xl bg-white shadow-[0_20px_60px_-35px_rgba(19,48,122,.45)] transition-all duration-500" data-type={p.type}>
+          <div class="relative grid h-56 place-items-center overflow-hidden" style={`background:${p.tint}`}><Icon name={["home", "building", "hammer", "box", "building", "sofa"][i]} size={90} class="text-navy/70 transition duration-700 group-hover:scale-125 group-hover:rotate-6" /><span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky">{p.type}</span></div>
+          <div class="p-6"><h2 class="text-xl text-navy">{p.title}</h2><p class="mt-1 text-sm text-slate-500">{p.area}</p></div>
+        </article>))}
+    </div>
+  </section>
+  <script>
+    document.addEventListener("astro:page-load", () => {
+      document.querySelectorAll<HTMLButtonElement>(".pf").forEach((b) => b.addEventListener("click", () => {
+        document.querySelectorAll(".pf").forEach((x) => { x.classList.remove("bg-navy", "text-white"); x.classList.add("bg-sky-soft"); });
+        b.classList.add("bg-navy", "text-white"); b.classList.remove("bg-sky-soft");
+        document.querySelectorAll<HTMLElement>(".pj").forEach((c) => { const show = b.dataset.f === "all" || c.dataset.type === b.dataset.f; c.style.display = show ? "" : "none"; });
+      }));
+    });
+  </script>
+</Layout>

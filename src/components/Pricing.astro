@@ -1,0 +1,14 @@
+---
+import Icon from "./Icon.astro";
+import { plans } from "../lib/data";
+---
+<div class="grid gap-6 md:grid-cols-3" data-reveal="stagger">
+  {plans.map((p) => (
+    <div class:list={["tilt relative rounded-4xl p-9 text-center", p.popular ? "bg-sky text-white shadow-[0_30px_70px_-30px_#3BA9F5]" : "bg-white text-navy shadow-[0_20px_60px_-35px_rgba(19,48,122,.4)]"]}>
+      {p.popular && <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-lemon px-4 py-1 text-xs font-bold text-navy">Most popular</span>}
+      <h3 class="text-xl">{p.name}</h3>
+      <p class="mt-4 font-head"><span class="align-top text-xl">$</span><span class="text-6xl font-bold">{p.price}</span><span class="text-sm opacity-80">/{p.unit}</span></p>
+      <ul class="mt-6 space-y-2 text-left">{p.features.map((f) => <li class="flex items-center gap-2"><Icon name="check" size={18} class={p.popular ? "text-lemon" : "text-sky"} />{f}</li>)}</ul>
+      <a href="/book" class:list={["mt-8 w-full", p.popular ? "btn-white" : "btn"]}>Book now</a>
+    </div>))}
+</div>

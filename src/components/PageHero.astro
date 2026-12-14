@@ -1,0 +1,12 @@
+---
+const { title, eyebrow, intro } = Astro.props;
+---
+<section class="relative overflow-hidden bg-sky-soft pb-16 pt-36">
+  <div class="blob -left-20 top-10 h-72 w-72 bg-sky" aria-hidden="true"></div>
+  <div class="blob right-0 top-0 h-72 w-72 bg-mint" style="animation-delay:-5s" aria-hidden="true"></div>
+  <div class="container relative text-center">
+    <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="/" class="hover:text-sky">Home</a> / <span aria-current="page">{eyebrow ?? title}</span></nav>
+    <h1 class="mt-4 text-5xl text-navy md:text-6xl" data-split>{title}</h1>
+    {intro && <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-600" data-reveal>{intro}</p>}
+  </div>
+</section>

@@ -1,0 +1,121 @@
+---
+/**
+ * Booking — 3-step form (service → home details → contact & time)
+ * with an instant price estimate. The server re-computes the price
+ * using the same `estimate()` function, so the quote can't be faked.
+ */
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+import { services, EXTRAS } from "../lib/data";
+---
+<Layout title="Book a Clean" description="Book home or office cleaning online in 60 seconds with an instant price.">
+  <PageHero title="Book a Clean" intro="Three quick steps. Instant price. No payment until the job is done." />
+  <section class="container grid gap-10 py-16 lg:grid-cols-[1fr_340px]">
+    <form id="book" class="rounded-4xl bg-white p-6 shadow-[0_30px_80px_-40px_rgba(19,48,122,.5)] md:p-10" novalidate data-custom="1">
+      <ol class="mb-10 flex gap-2" aria-label="Progress">{["Service", "Your home", "Details"].map((s, i) => <li class="step-ind flex-1"><span class="block h-1.5 rounded-full bg-slate-200 transition-colors duration-500" /><span class="mt-2 block text-sm font-semibold text-slate-500">{i + 1}. {s}</span></li>)}</ol>
+
+      <fieldset class="step" data-step="0">
+        <legend class="text-2xl font-head font-bold text-navy">Choose a service</legend>
+        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+          {services.map((s, i) => (
+            <label class="svc cursor-pointer rounded-3xl border-2 border-slate-100 p-5 transition has-[:checked]:border-sky has-[:checked]:bg-sky-soft">
+              <input type="radio" name="service" value={s.slug} class="sr-only" checked={i === 0} />
+              <span class="flex items-center gap-3"><span class="grid h-12 w-12 place-items-center rounded-2xl bg-sky-soft text-sky"><Icon name={s.icon} /></span><span><b class="font-head text-navy">{s.name}</b><small class="block text-slate-500">from ${s.from}</small></span></span>
+            </label>))}
+        </div>
+      </fieldset>
+
+      <fieldset class="step hidden" data-step="1">
+        <legend class="text-2xl font-head font-bold text-navy">Tell us about your home</legend>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          {[["bedrooms", "Bedrooms", 2, 8], ["bathrooms", "Bathrooms", 1, 6]].map(([n, l, v, max]) => (
+            <div><span class="mb-2 block text-sm font-semibold">{l}</span><div class="flex items-center gap-3"><button type="button" class="dec grid h-12 w-12 place-items-center rounded-full bg-sky-soft text-xl" data-for={n} aria-label={`Fewer ${l}`}>−</button><input name={n} type="number" min="1" max={max} value={v} class="field w-20 text-center" aria-label={l} readonly /><button type="button" class="inc grid h-12 w-12 place-items-center rounded-full bg-sky-soft text-xl" data-for={n} aria-label={`More ${l}`}>+</button></div></div>))}
+        </div>
+        <p class="mt-8 text-sm font-semibold">Extras</p>
+        <div class="mt-3 flex flex-wrap gap-2">{Object.entries(EXTRAS).map(([k, v]) => <label class="cursor-pointer rounded-full border border-slate-200 px-4 py-2 capitalize transition has-[:checked]:border-sky has-[:checked]:bg-sky has-[:checked]:text-white"><input type="checkbox" name="extras" value={k} class="sr-only" />{k} +${v}</label>)}</div>
+        <p class="mt-8 text-sm font-semibold">How often?</p>
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">{[["once", "One time", ""], ["biweekly", "Every 2 weeks", "-10%"], ["weekly", "Weekly", "-15%"]].map(([v, l, d], i) => <label class="cursor-pointer rounded-2xl border-2 border-slate-100 p-4 text-center transition has-[:checked]:border-sky has-[:checked]:bg-sky-soft"><input type="radio" name="frequency" value={v} class="sr-only" checked={i === 0} /><b class="font-head text-navy">{l}</b> <span class="text-sm text-emerald-600">{d}</span></label>)}</div>
+      </fieldset>
+
+      <fieldset class="step hidden" data-step="2">
+        <legend class="text-2xl font-head font-bold text-navy">When & where?</legend>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          <div><label for="b-date" class="mb-1 block text-sm font-semibold">Date *</label><input id="b-date" name="date" type="date" required class="field" /></div>
+          <div><label for="b-time" class="mb-1 block text-sm font-semibold">Arrival window *</label><select id="b-time" name="time" required class="field"><option>08:00–10:00</option><option>10:00–12:00</option><option>12:00–14:00</option><option>14:00–16:00</option><option>16:00–18:00</option></select></div>
+          <div><label for="b-name" class="mb-1 block text-sm font-semibold">Full name *</label><input id="b-name" name="name" required minlength="2" class="field" autocomplete="name" /></div>
+          <div><label for="b-phone" class="mb-1 block text-sm font-semibold">Phone *</label><input id="b-phone" name="phone" type="tel" required minlength="7" class="field" autocomplete="tel" /></div>
+          <div class="sm:col-span-2"><label for="b-email" class="mb-1 block text-sm font-semibold">Email *</label><input id="b-email" name="email" type="email" required class="field" autocomplete="email" /></div>
+          <div class="sm:col-span-2"><label for="b-addr" class="mb-1 block text-sm font-semibold">Address *</label><input id="b-addr" name="address" required minlength="5" class="field" autocomplete="street-address" /></div>
+          <div class="sm:col-span-2"><label for="b-notes" class="mb-1 block text-sm font-semibold">Notes for your cleaner</label><textarea id="b-notes" name="notes" rows="3" class="field" placeholder="Pets, parking, priorities…"></textarea></div>
+        </div>
+      </fieldset>
+
+      <div id="done" class="hidden py-10 text-center" role="status"><span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-sky text-white"><Icon name="check" size={40} /></span><h2 class="mt-6 text-3xl text-navy">You're booked!</h2><p id="done-msg" class="mt-3 text-slate-600"></p><a href="/" class="btn mt-8">Back to home</a></div>
+
+      <div id="nav" class="mt-10 flex items-center justify-between gap-4">
+        <button type="button" id="prev" class="rounded-full px-6 py-3 font-head font-bold text-navy transition hover:bg-sky-soft disabled:invisible">← Back</button>
+        <p id="err" class="flex-1 text-center text-sm text-red-500" role="alert"></p>
+        <button type="button" id="next" class="btn">Continue →</button>
+      </div>
+    </form>
+
+    <aside class="h-fit rounded-4xl bg-navy p-8 text-white lg:sticky lg:top-28" aria-live="polite">
+      <p class="text-white/70">Estimated price</p>
+      <p class="font-head text-6xl font-bold">$<span id="price">0</span></p>
+      <p id="summary" class="mt-4 text-sm text-white/75"></p>
+      <ul class="mt-6 space-y-2 text-sm text-white/80"><li>✓ Pay after the clean</li><li>✓ Free rescheduling up to 24h before</li><li>✓ Happiness guarantee</li></ul>
+    </aside>
+  </section>
+
+  <script>
+    import { estimate, services } from "../lib/data";
+    document.addEventListener("astro:page-load", () => {
+      const form = document.getElementById("book") as HTMLFormElement | null; if (!form) return;
+      const steps = [...form.querySelectorAll<HTMLElement>(".step")];
+      const inds = [...form.querySelectorAll<HTMLElement>(".step-ind span:first-child")];
+      const prev = form.querySelector<HTMLButtonElement>("#prev")!, next = form.querySelector<HTMLButtonElement>("#next")!, err = form.querySelector<HTMLElement>("#err")!;
+      let cur = 0;
+      const dateInput = form.querySelector<HTMLInputElement>("[name=date]")!; dateInput.min = new Date().toISOString().slice(0, 10);
+      const pre = new URLSearchParams(location.search).get("service");
+      if (pre) { const r = form.querySelector<HTMLInputElement>(`[name=service][value="${pre}"]`); if (r) r.checked = true; }
+
+      const data = () => { const f = new FormData(form); return { service: String(f.get("service")), bedrooms: +f.get("bedrooms")!, bathrooms: +f.get("bathrooms")!, extras: f.getAll("extras").map(String), frequency: String(f.get("frequency")) }; };
+      const update = () => {
+        const d = data(); const p = estimate(d.service, d.bedrooms, d.bathrooms, d.extras, d.frequency) ?? 0;
+        const el = document.getElementById("price")!; const from = +el.textContent!;
+        // Animate the number change
+        const t0 = performance.now(); const tick = (t: number) => { const k = Math.min(1, (t - t0) / 400); el.textContent = String(Math.round(from + (p - from) * k)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+        document.getElementById("summary")!.textContent = `${services.find((s) => s.slug === d.service)?.name} · ${d.bedrooms} bed · ${d.bathrooms} bath${d.extras.length ? " · " + d.extras.join(", ") : ""}${d.frequency !== "once" ? " · " + d.frequency : ""}`;
+      };
+      const show = (n: number) => {
+        cur = n; steps.forEach((s, i) => s.classList.toggle("hidden", i !== n));
+        inds.forEach((b, i) => b.classList.toggle("!bg-sky", i <= n));
+        prev.disabled = n === 0; next.textContent = n === steps.length - 1 ? "Confirm booking" : "Continue →"; err.textContent = "";
+        steps[n].animate([{ opacity: 0, transform: "translateX(30px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+      };
+      form.addEventListener("click", (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>(".inc, .dec"); if (!b) return;
+        const inp = form.querySelector<HTMLInputElement>(`[name=${b.dataset.for}]`)!;
+        inp.value = String(Math.min(+inp.max, Math.max(+inp.min, +inp.value + (b.classList.contains("inc") ? 1 : -1)))); update();
+      });
+      form.addEventListener("change", update);
+      prev.addEventListener("click", () => show(cur - 1));
+      next.addEventListener("click", async () => {
+        if (cur < steps.length - 1) return show(cur + 1);
+        const invalid = [...steps[cur].querySelectorAll<HTMLInputElement>("input, select")].find((i) => !i.checkValidity());
+        if (invalid) { invalid.reportValidity(); return; }
+        next.disabled = true; next.textContent = "Booking…";
+        try {
+          const f = new FormData(form);
+          const body = { ...Object.fromEntries(f), ...data() };
+          const res = await fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+          const j = await res.json(); if (!res.ok) throw new Error(j.error);
+          steps.forEach((s) => s.classList.add("hidden")); document.getElementById("nav")!.classList.add("hidden");
+          document.getElementById("done")!.classList.remove("hidden"); document.getElementById("done-msg")!.textContent = `${j.message} Total: $${j.price}.`;
+        } catch (e) { err.textContent = (e as Error).message; next.disabled = false; next.textContent = "Confirm booking"; }
+      });
+      show(0); update();
+    });
+  </script>
+</Layout>

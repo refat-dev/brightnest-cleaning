@@ -1,0 +1,10 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/PageHero.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import { services } from "../../lib/data";
+---
+<Layout title="Services" description="Residential, deep, office, move-out, post-renovation and carpet cleaning in New York & New Jersey.">
+  <PageHero title="Our Cleaning Services" eyebrow="Services" intro="Six specialised services, one standard: spotless." />
+  <section class="container py-20"><div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">{services.map((s) => <ServiceCard s={s} />)}</div></section>
+</Layout>

@@ -1,0 +1,10 @@
+---
+import { faqs } from "../lib/data";
+---
+<div class="space-y-3">
+  {faqs.map(([q, a], i) => (
+    <details class="group rounded-3xl bg-white p-6 shadow-[0_10px_40px_-30px_rgba(19,48,122,.5)]" open={i === 0}>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-head text-lg font-bold text-navy">{q}<span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sky-soft text-sky transition group-open:rotate-45 group-open:bg-sky group-open:text-white">+</span></summary>
+      <p class="mt-3 text-slate-600">{a}</p>
+    </details>))}
+</div>

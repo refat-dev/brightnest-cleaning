@@ -1,0 +1,120 @@
+---
+/**
+ * Base layout: SEO meta, Astro View Transitions (smooth page
+ * transitions), header/footer, and the client motion runtime.
+ */
+import { ViewTransitions } from "astro:transitions";
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+interface Props { title: string; description?: string }
+const { title, description = "Brightnest delivers eco-friendly, insured home and office cleaning. Book online in 60 seconds with instant pricing." } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === "Home" ? "Brightnest — Sparkling Home & Office Cleaning" : `${title} · Brightnest`}</title>
+    <meta name="description" content={description} /><link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} /><meta property="og:description" content={description} /><meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" /><meta name="theme-color" content="#3BA9F5" />
+    <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@type": "LocalBusiness", name: "Brightnest Cleaning Co.", telephone: "+1-555-000-6000", address: { "@type": "PostalAddress", streetAddress: "214 Hudson St", addressLocality: "New York", addressRegion: "NY" }, priceRange: "$$" })} />
+    <ViewTransitions />
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[99] focus:rounded-full focus:bg-navy focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
+    <div id="progress" class="fixed inset-x-0 top-0 z-[60] h-1 origin-left scale-x-0 bg-gradient-to-r from-sky to-mint" aria-hidden="true" transition:persist></div>
+    <Header />
+    <main id="main" transition:animate="slide"><slot /></main>
+    <Footer />
+    <script>
+      /**
+       * Motion runtime (runs after every View-Transition navigation):
+       *  [data-reveal] / [data-reveal="stagger"]  fade-up on scroll
+       *  [data-split]   word mask heading reveal
+       *  [data-count]   count-up numbers
+       *  [data-parallax] parallax depth
+       *  .magnetic      pointer-attracted buttons
+       *  #hdr           solid on scroll; #progress scroll bar
+       *  .tilt          3D tilt cards
+       *  forms .nl-form / [data-api] → JSON POST with states
+       */
+      import gsap from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      gsap.registerPlugin(ScrollTrigger);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const fine = matchMedia("(pointer: fine)").matches;
+      let ctx: gsap.Context | null = null;
+
+      function onScroll() {
+        const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+        document.getElementById("hdr")?.classList.toggle("scrolled", y > 30);
+        const p = document.getElementById("progress"); if (p) p.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
+      }
+      addEventListener("scroll", onScroll, { passive: true });
+
+      // Mobile menu (header persists across navigations, so bind once)
+      const mnav = () => document.getElementById("mnav")!;
+      document.addEventListener("click", (e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest("#menu-open")) { mnav().classList.remove("hidden"); gsap.from(".m-link", { y: 40, opacity: 0, stagger: 0.05, duration: 0.6, ease: "power3.out" }); }
+        if (t.closest("#menu-close") || t.closest("#mnav a")) mnav().classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => e.key === "Escape" && mnav().classList.add("hidden"));
+
+      // Generic JSON form submit (newsletter + any form with data-api)
+      document.addEventListener("submit", async (e) => {
+        const form = e.target as HTMLFormElement;
+        const api = form.dataset.api || (form.classList.contains("nl-form") ? "/api/newsletter" : "");
+        if (!api || form.dataset.custom) return;
+        e.preventDefault();
+        if (!form.checkValidity()) { form.reportValidity(); return; }
+        const msg = form.querySelector<HTMLElement>(".nl-msg, .form-msg")!; const btn = form.querySelector("button")!;
+        btn.disabled = true; msg.textContent = "Sending…"; msg.style.color = "";
+        try {
+          const res = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+          const j = await res.json(); if (!res.ok) throw new Error(j.error);
+          msg.textContent = j.message; form.reset();
+        } catch (err) { msg.textContent = (err as Error).message || "Network error"; msg.style.color = "#e5484d"; }
+        btn.disabled = false;
+      });
+
+      function init() {
+        onScroll();
+        ctx?.revert();
+        ctx = gsap.context(() => {
+          if (reduce) { document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => (el.textContent = Number(el.dataset.count).toLocaleString() + (el.dataset.suffix || ""))); return; }
+          document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
+            const t = el.dataset.reveal === "stagger" ? el.children : el;
+            gsap.fromTo(t, { y: 46, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.1, ease: "power3.out", clearProps: "transform,opacity", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+          });
+          document.querySelectorAll<HTMLElement>("[data-split]").forEach((el) => {
+            if (!el.dataset.done) { el.setAttribute("aria-label", el.textContent!.trim()); el.innerHTML = el.textContent!.trim().split(/\s+/).map((w) => `<span class="wm" aria-hidden="true"><span>${w}</span></span>`).join(" "); el.dataset.done = "1"; }
+            gsap.fromTo(el.querySelectorAll(".wm > span"), { yPercent: 110 }, { yPercent: 0, duration: 1, stagger: 0.06, ease: "expo.out", scrollTrigger: { trigger: el, start: "top 90%", once: true } });
+          });
+          document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
+            const o = { v: 0 }; gsap.to(o, { v: +el.dataset.count!, duration: 2.2, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 90%", once: true }, onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString() + (el.dataset.suffix || "")) });
+          });
+          document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => gsap.to(el, { yPercent: -100 * +(el.dataset.parallax || 0.15), ease: "none", scrollTrigger: { trigger: el, scrub: true } }));
+        });
+        if (fine && !reduce) {
+          document.querySelectorAll<HTMLElement>(".magnetic").forEach((el) => {
+            if (el.dataset.mag) return; el.dataset.mag = "1";
+            el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.3, duration: 0.4 }); });
+            el.addEventListener("pointerleave", () => gsap.to(el, { x: 0, y: 0, duration: 0.6, ease: "elastic.out(1,.4)" }));
+          });
+          document.querySelectorAll<HTMLElement>(".tilt").forEach((el) => {
+            el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); gsap.to(el, { rotateY: ((e.clientX - r.left) / r.width - 0.5) * 10, rotateX: -((e.clientY - r.top) / r.height - 0.5) * 10, transformPerspective: 800, duration: 0.4 }); });
+            el.addEventListener("pointerleave", () => gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.6 }));
+          });
+          // Hero blobs follow the pointer softly
+          const blobs = document.querySelectorAll<HTMLElement>("[data-follow]");
+          if (blobs.length) addEventListener("pointermove", (e) => blobs.forEach((b, i) => gsap.to(b, { x: (e.clientX / innerWidth - 0.5) * 60 * (i + 1), y: (e.clientY / innerHeight - 0.5) * 40 * (i + 1), duration: 1.6, ease: "power2.out" })));
+        }
+        setTimeout(() => ScrollTrigger.refresh(), 200);
+      }
+      document.addEventListener("astro:page-load", init);
+    </script>
+  </body>
+</html>

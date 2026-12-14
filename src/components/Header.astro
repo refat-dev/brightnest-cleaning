@@ -1,0 +1,36 @@
+---
+/** Transparent header (UClean): logo · nav · "Need help?" phone · Book button. Solid + shadow on scroll, mobile drawer. */
+import Icon from "./Icon.astro";
+const path = Astro.url.pathname;
+const nav = [["Home", "/"], ["Services", "/services"], ["How it Works", "/how-it-works"], ["Pricing", "/pricing"], ["Projects", "/projects"], ["About", "/about"], ["Blog", "/blog"], ["Contact", "/contact"]];
+const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
+---
+<header id="hdr" class="fixed inset-x-0 top-0 z-50 transition-all duration-500" transition:persist>
+  <div class="container flex h-20 items-center justify-between gap-6">
+    <a href="/" class="flex items-center gap-2 font-head text-2xl font-bold text-navy" aria-label="Brightnest home">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-sky text-white"><Icon name="sparkle" size={22} /></span><span>bright<span class="text-sky">nest</span></span>
+    </a>
+    <nav class="hidden xl:block" aria-label="Main">
+      <ul class="flex gap-1 font-head font-bold text-[15px]">
+        {nav.map(([l, h]) => <li><a href={h} class:list={["nav-a relative rounded-full px-3 py-2 transition hover:text-sky", active(h) && "text-sky"]} aria-current={active(h) ? "page" : undefined}>{l}</a></li>)}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-4">
+      <a href="tel:+15550006000" class="hidden items-center gap-2 lg:flex"><span class="grid h-10 w-10 place-items-center rounded-full bg-sky-soft text-sky"><Icon name="phone" size={18} /></span><span class="text-sm leading-tight"><small class="block text-slate-500">Need help?</small><b class="font-head">+1 555 000 6000</b></span></a>
+      <a href="/book" class="btn magnetic hidden sm:inline-flex">Book Now</a>
+      <button id="menu-open" class="grid h-11 w-11 place-items-center rounded-full bg-sky-soft text-navy xl:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><Icon name="menu" /></button>
+    </div>
+  </div>
+  <div id="mnav" class="fixed inset-0 z-50 hidden bg-navy/95 text-white backdrop-blur" role="dialog" aria-modal="true" aria-label="Menu">
+    <button id="menu-close" class="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10" aria-label="Close menu"><Icon name="close" /></button>
+    <ul class="flex h-full flex-col justify-center gap-3 px-8 font-head text-3xl font-bold">
+      {nav.map(([l, h]) => <li><a href={h} class="m-link inline-block">{l}</a></li>)}
+      <li class="mt-6"><a href="/book" class="btn">Book a clean</a></li>
+    </ul>
+  </div>
+</header>
+<style>
+  #hdr.scrolled { background: rgba(255,255,255,.92); backdrop-filter: blur(12px); box-shadow: 0 10px 30px -18px rgba(19,48,122,.35); }
+  .nav-a::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; border-radius: 50%; background: #3BA9F5; transform: translateX(-50%) scale(0); transition: transform .3s; }
+  .nav-a:hover::after, .nav-a[aria-current]::after { transform: translateX(-50%) scale(1); }
+</style>

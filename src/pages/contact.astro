@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import Icon from "../components/Icon.astro";
+---
+<Layout title="Contact">
+  <PageHero title="Get in Touch" eyebrow="Contact" intro="Questions, custom quotes or job applications — we reply within 2 business hours." />
+  <section class="container grid gap-10 py-20 lg:grid-cols-[1fr_1.5fr]">
+    <div class="space-y-4" data-reveal="stagger">
+      {[["phone", "Call us", "+1 555 000 6000"], ["mail", "Email", "hello@brightnest.co"], ["pin", "Office", "214 Hudson St, New York, NY 10013"], ["clock", "Hours", "Mon–Sat, 7:00 – 20:00"]].map(([i, t, d]) => (
+        <div class="flex items-center gap-4 rounded-4xl bg-sky-soft p-6"><span class="grid h-14 w-14 place-items-center rounded-2xl bg-sky text-white"><Icon name={i} /></span><span><small class="text-slate-500">{t}</small><b class="block font-head text-lg text-navy">{d}</b></span></div>))}
+    </div>
+    <form data-api="/api/contact" class="grid gap-4 rounded-4xl bg-white p-8 shadow-[0_30px_80px_-40px_rgba(19,48,122,.5)] sm:grid-cols-2" novalidate>
+      <div><label for="c-n" class="mb-1 block text-sm font-semibold">Name *</label><input id="c-n" name="name" required minlength="2" class="field" autocomplete="name" /></div>
+      <div><label for="c-e" class="mb-1 block text-sm font-semibold">Email *</label><input id="c-e" name="email" type="email" required class="field" autocomplete="email" /></div>
+      <div class="sm:col-span-2"><label for="c-p" class="mb-1 block text-sm font-semibold">Phone</label><input id="c-p" name="phone" type="tel" class="field" autocomplete="tel" /></div>
+      <div class="sm:col-span-2"><label for="c-m" class="mb-1 block text-sm font-semibold">Message *</label><textarea id="c-m" name="message" rows="6" required minlength="10" class="field"></textarea></div>
+      <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="flex flex-wrap items-center gap-4 sm:col-span-2"><button class="btn magnetic">Send message</button><p class="form-msg text-sm text-emerald-600" role="status"></p></div>
+    </form>
+  </section>
+</Layout>

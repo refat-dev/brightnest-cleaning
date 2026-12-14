@@ -1,0 +1,13 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHero from "../components/PageHero.astro";
+import Pricing from "../components/Pricing.astro";
+import Faq from "../components/Faq.astro";
+import { EXTRAS } from "../lib/data";
+---
+<Layout title="Pricing" description="Transparent hourly cleaning rates from $40 per cleaner. Weekly plans save 15%.">
+  <PageHero title="Pricing Plans" intro="Choose from flexible plans — weekly clients save 15%, bi-weekly 10%." />
+  <section class="container py-20"><Pricing />
+    <div class="mt-16 rounded-4xl bg-sky-soft p-10"><h2 class="text-3xl text-navy">Popular extras</h2><ul class="mt-6 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">{Object.entries(EXTRAS).map(([k, v]) => <li class="rounded-2xl bg-white p-4 text-center capitalize"><b class="block font-head text-2xl text-sky">+${v}</b>{k === "oven" ? "Inside oven" : k === "fridge" ? "Inside fridge" : k}</li>)}</ul></div>
+    <div class="mx-auto mt-16 max-w-3xl"><Faq /></div></section>
+</Layout>

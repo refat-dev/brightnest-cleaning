@@ -1,0 +1,24 @@
+---
+import Icon from "./Icon.astro";
+import { services } from "../lib/data";
+---
+<footer class="relative mt-24 overflow-hidden bg-navy-deep text-white">
+  <div class="blob left-[-120px] top-[-80px] h-80 w-80 bg-sky" aria-hidden="true"></div>
+  <div class="container relative grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-4">
+    <div>
+      <a href="/" class="font-head text-2xl font-bold">bright<span class="text-sky">nest</span></a>
+      <p class="mt-4 text-white/70">Eco-friendly home and office cleaning across New York & New Jersey since 2006.</p>
+      <form class="nl-form mt-6" novalidate><label for="ft-nl" class="sr-only">Email</label>
+        <div class="flex rounded-full bg-white/10 p-1"><input id="ft-nl" name="email" type="email" required placeholder="Your email" class="min-w-0 flex-1 bg-transparent px-4 text-sm outline-none placeholder:text-white/50" /><button class="rounded-full bg-sky px-4 py-2 text-sm font-bold">Join</button></div>
+        <p class="nl-msg mt-2 min-h-5 text-sm text-mint" role="status"></p></form>
+    </div>
+    <div><h3 class="mb-4 text-lg">Services</h3><ul class="space-y-2 text-white/70">{services.map((s) => <li><a href={`/services/${s.slug}`} class="transition hover:text-sky">{s.name}</a></li>)}</ul></div>
+    <div><h3 class="mb-4 text-lg">Company</h3><ul class="space-y-2 text-white/70">{[["About", "/about"], ["How it works", "/how-it-works"], ["Pricing", "/pricing"], ["Projects", "/projects"], ["Blog", "/blog"], ["Book a clean", "/book"]].map(([l, h]) => <li><a href={h} class="transition hover:text-sky">{l}</a></li>)}</ul></div>
+    <div><h3 class="mb-4 text-lg">Contact</h3><ul class="space-y-3 text-white/70">
+      <li class="flex gap-3"><Icon name="pin" size={20} class="shrink-0 text-sky" />214 Hudson St, New York, NY</li>
+      <li class="flex gap-3"><Icon name="phone" size={20} class="shrink-0 text-sky" /><a href="tel:+15550006000">+1 555 000 6000</a></li>
+      <li class="flex gap-3"><Icon name="mail" size={20} class="shrink-0 text-sky" /><a href="mailto:hello@brightnest.co">hello@brightnest.co</a></li>
+      <li class="flex gap-3"><Icon name="clock" size={20} class="shrink-0 text-sky" />Mon–Sat 7:00–20:00</li></ul></div>
+  </div>
+  <div class="relative border-t border-white/10 py-6 text-center text-sm text-white/50">© {new Date().getFullYear()} Brightnest Cleaning Co. All rights reserved.</div>
+</footer>

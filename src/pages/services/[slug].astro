@@ -1,0 +1,25 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHero from "../../components/PageHero.astro";
+import Icon from "../../components/Icon.astro";
+import Faq from "../../components/Faq.astro";
+import { services } from "../../lib/data";
+export function getStaticPaths() { return services.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+const others = services.filter((x) => x.slug !== s.slug);
+---
+<Layout title={s.name} description={s.short}>
+  <PageHero title={s.name} eyebrow="Services" intro={s.short} />
+  <section class="container grid gap-12 py-20 lg:grid-cols-[1fr_340px]">
+    <div>
+      <div class="grid h-72 place-items-center rounded-4xl" style={`background:${s.tint}`} data-reveal><Icon name={s.icon} size={120} class="floaty text-navy" /></div>
+      <h2 class="mt-12 text-3xl text-navy" data-split>What's included</h2>
+      <ul class="mt-6 grid gap-3 sm:grid-cols-2" data-reveal="stagger">{s.includes.map((i) => <li class="flex items-center gap-3 rounded-2xl bg-sky-soft p-4"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky text-white"><Icon name="check" size={16} /></span>{i}</li>)}</ul>
+      <h2 class="mt-12 text-3xl text-navy">Good to know</h2><div class="mt-6"><Faq /></div>
+    </div>
+    <aside class="h-fit space-y-6 lg:sticky lg:top-28">
+      <div class="rounded-4xl bg-navy p-8 text-white"><p class="text-white/70">Starting from</p><p class="font-head text-5xl font-bold">${s.from}</p><p class="mt-2 text-sm text-white/70">Final price depends on home size & extras.</p><a href={`/book?service=${s.slug}`} class="btn mt-6 w-full">Book this service</a></div>
+      <nav class="rounded-4xl bg-sky-soft p-6" aria-label="Other services"><p class="mb-3 font-head font-bold text-navy">Other services</p><ul class="space-y-1">{others.map((o) => <li><a href={`/services/${o.slug}`} class="flex items-center justify-between rounded-xl px-3 py-2 transition hover:bg-white hover:text-sky">{o.name}<Icon name="arrow" size={16} /></a></li>)}</ul></nav>
+    </aside>
+  </section>
+</Layout>
