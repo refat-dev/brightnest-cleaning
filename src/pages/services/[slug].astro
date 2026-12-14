@@ -7,12 +7,14 @@ import { services } from "../../lib/data";
 export function getStaticPaths() { return services.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
 const { s } = Astro.props;
 const others = services.filter((x) => x.slug !== s.slug);
+import Photo from "../../components/Photo.astro";
+import { servicePhotos } from "../../lib/images";
 ---
 <Layout title={s.name} description={s.short}>
   <PageHero title={s.name} eyebrow="Services" intro={s.short} />
   <section class="container grid gap-12 py-20 lg:grid-cols-[1fr_340px]">
     <div>
-      <div class="grid h-72 place-items-center rounded-4xl" style={`background:${s.tint}`} data-reveal><Icon name={s.icon} size={120} class="floaty text-navy" /></div>
+      <div class="h-72 overflow-hidden rounded-4xl md:h-96" style={`background:${s.tint}`} data-reveal><Photo img={servicePhotos[s.slug]} w={1000} ratio={0.5} priority sizes="(max-width: 1024px) 100vw, 700px" /></div>
       <h2 class="mt-12 text-3xl text-navy" data-split>What's included</h2>
       <ul class="mt-6 grid gap-3 sm:grid-cols-2" data-reveal="stagger">{s.includes.map((i) => <li class="flex items-center gap-3 rounded-2xl bg-sky-soft p-4"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sky text-white"><Icon name="check" size={16} /></span>{i}</li>)}</ul>
       <h2 class="mt-12 text-3xl text-navy">Good to know</h2><div class="mt-6"><Faq /></div>

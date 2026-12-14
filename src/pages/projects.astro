@@ -1,9 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageHero from "../components/PageHero.astro";
-import Icon from "../components/Icon.astro";
 import { projects } from "../lib/data";
 const types = [...new Set(projects.map((p) => p.type))];
+import Photo from "../components/Photo.astro";
+import { projectPhotos } from "../lib/images";
 ---
 <Layout title="Projects">
   <PageHero title="Recent Projects" intro="A look at some of the spaces we've brought back to sparkling." />
@@ -12,7 +13,7 @@ const types = [...new Set(projects.map((p) => p.type))];
     <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
       {projects.map((p, i) => (
         <article class="pj tilt group overflow-hidden rounded-4xl bg-white shadow-[0_20px_60px_-35px_rgba(19,48,122,.45)] transition-all duration-500" data-type={p.type}>
-          <div class="relative grid h-56 place-items-center overflow-hidden" style={`background:${p.tint}`}><Icon name={["home", "building", "hammer", "box", "building", "sofa"][i]} size={90} class="text-navy/70 transition duration-700 group-hover:scale-125 group-hover:rotate-6" /><span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky">{p.type}</span></div>
+          <div class="relative h-56 overflow-hidden" style={`background:${p.tint}`}><Photo img={projectPhotos[i]} w={640} ratio={0.6} sizes="(max-width: 768px) 100vw, 33vw" class="transition duration-700 group-hover:scale-110" /><span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky">{p.type}</span></div>
           <div class="p-6"><h2 class="text-xl text-navy">{p.title}</h2><p class="mt-1 text-sm text-slate-500">{p.area}</p></div>
         </article>))}
     </div>

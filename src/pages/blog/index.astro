@@ -3,13 +3,15 @@ import Layout from "../../layouts/Layout.astro";
 import PageHero from "../../components/PageHero.astro";
 import { posts, fmtDate } from "../../lib/data";
 const tints = ["#E8F5FE", "#E7FAF6", "#FFF8D6"];
+import Photo from "../../components/Photo.astro";
+import { postPhotos } from "../../lib/images";
 ---
 <Layout title="Blog">
   <PageHero title="Cleaning Tips & News" eyebrow="Blog" intro="Practical advice from our team for a cleaner, calmer home." />
   <section class="container grid gap-8 py-20 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
     {posts.map((p, i) => (
       <a href={`/blog/${p.slug}`} class="tilt group block overflow-hidden rounded-4xl bg-white shadow-[0_20px_60px_-35px_rgba(19,48,122,.45)]">
-        <div class="relative h-48 overflow-hidden" style={`background:${tints[i % 3]}`}><span class="absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-sky/20 transition duration-700 group-hover:scale-[2]"></span><span class="absolute left-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky">{p.tag}</span></div>
+        <div class="relative h-48 overflow-hidden" style={`background:${tints[i % 3]}`}><Photo img={postPhotos[p.slug]} w={640} ratio={0.5} sizes="(max-width: 768px) 100vw, 33vw" class="transition duration-700 group-hover:scale-110" /><span class="absolute left-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-bold text-sky">{p.tag}</span></div>
         <div class="p-7"><p class="text-sm text-slate-500">{fmtDate(p.date)}</p><h2 class="mt-2 text-xl text-navy group-hover:text-sky">{p.title}</h2><p class="mt-2 text-slate-600">{p.excerpt}</p></div>
       </a>))}
   </section>

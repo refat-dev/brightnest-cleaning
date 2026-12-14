@@ -1,0 +1,12 @@
+---
+/**
+ * Photo — responsive Unsplash image (see src/lib/images.ts).
+ * Fills its parent (object-cover) and lazy-loads unless `priority`.
+ */
+import { photoUrl, type Photo } from "../lib/images";
+interface Props { img: Photo; w?: number; ratio?: number; sizes?: string; priority?: boolean; class?: string }
+const { img, w = 800, ratio = 0, sizes = "(max-width: 768px) 100vw, 50vw", priority = false, class: cls = "" } = Astro.props;
+const h = (x: number) => (ratio ? Math.round(x * ratio) : undefined);
+const srcset = [Math.round(w / 2), w, w * 2].map((x) => `${photoUrl(img, x, h(x))} ${x}w`).join(", ");
+---
+<img src={photoUrl(img, w, h(w))} srcset={srcset} sizes={sizes} alt={img.alt} loading={priority ? "eager" : "lazy"} decoding="async" class={`h-full w-full object-cover ${cls}`} />
